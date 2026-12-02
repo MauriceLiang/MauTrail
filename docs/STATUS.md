@@ -1,5 +1,8 @@
 # 0.1.0 Preview: development scope
 
+## Preview 4
+- macOS overlay uses public AppKit stationary collection behavior and screen-saver window level to address disappearing trails in Mission Control. Keeps mouse pass-through and on-demand rendering; no private APIs, new permissions or persistent polling. Window animations disabled. Real-device verification of Mission Control, Spaces transitions, full-screen applications and lock/sleep behavior is pending.
+
 ## Preview 3
 - Build-only Pillow tooling derives transparent ICNS and ICO assets from the original approved icon; validates transparent corners. The app has no added runtime dependencies. Original artwork is retained as the source.
 

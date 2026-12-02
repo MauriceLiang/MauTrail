@@ -144,8 +144,18 @@ static NSString *presetName(uint32_t i){
     if(!p){
         p=[[NSPanel alloc] initWithContentRect:NSMakeRect(0,0,1,1) styleMask:NSWindowStyleMaskBorderless|NSWindowStyleMaskNonactivatingPanel backing:NSBackingStoreBuffered defer:NO screen:screen];
         p.releasedWhenClosed=NO;p.opaque=NO;p.backgroundColor=NSColor.clearColor;p.hasShadow=NO;
-        p.ignoresMouseEvents=YES;p.hidesOnDeactivate=NO;p.level=NSStatusWindowLevel+1;
-        p.collectionBehavior=NSWindowCollectionBehaviorCanJoinAllSpaces|NSWindowCollectionBehaviorFullScreenAuxiliary|NSWindowCollectionBehaviorIgnoresCycle;
+        // A transient high-level window is hidden by Mission Control by default.
+        // Keep the passive overlay independent of desktop overview animations.
+        p.ignoresMouseEvents=YES;
+        p.hidesOnDeactivate=NO;
+        p.becomesKeyOnlyIfNeeded=YES;
+        p.excludedFromWindowsMenu=YES;
+        p.level=NSScreenSaverWindowLevel;
+        p.collectionBehavior=NSWindowCollectionBehaviorCanJoinAllSpaces
+            |NSWindowCollectionBehaviorFullScreenAuxiliary
+            |NSWindowCollectionBehaviorStationary
+            |NSWindowCollectionBehaviorIgnoresCycle;
+        p.animationBehavior=NSWindowAnimationBehaviorNone;
         p.contentView.wantsLayer=YES;p.contentView.layer.contentsGravity=kCAGravityResize;p.contentView.layer.magnificationFilter=kCAFilterLinear;
         self.panels[key]=p;
     }return p;
