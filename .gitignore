@@ -1,0 +1,5 @@
+/target/
+/dist/
+*.obj
+*.pdb
+.DS_Store
