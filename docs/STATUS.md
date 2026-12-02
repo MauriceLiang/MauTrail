@@ -1,5 +1,8 @@
 # 0.1.0 Preview: development scope
 
+## Preview 3
+- Build-only Pillow tooling derives transparent ICNS and ICO assets from the original approved icon; validates transparent corners. The app has no added runtime dependencies. Original artwork is retained as the source.
+
 ## Preview 2
 - Simplified Chinese and English menus on both platforms, system language by default and a persistent manual override. Native system dialogs follow OS language.
 - macOS DMG stages the app plus an Applications symlink and verifies both after mounting; ZIP stays app-only. Finder view is not customized.
