@@ -4,7 +4,21 @@
 
 static const char *names[]={"Comet","Neon","Stardust","Minimal ribbon","Rainbow","Ink","Ghost","Lightning"};
 static double now(void){return NSProcessInfo.processInfo.systemUptime;}
-static NSString *presetName(uint32_t i){return [NSString stringWithUTF8String:names[MIN(i,7)]];}
+// 0: system, 1: Simplified Chinese, 2: English. Stored separately from effect settings.
+static NSInteger languageChoice(void){
+    NSInteger v=[NSUserDefaults.standardUserDefaults integerForKey:@"languageChoice"];
+    return v>=0&&v<=2?v:0;
+}
+static BOOL chineseUI(void){
+    NSInteger v=languageChoice();if(v!=0)return v==1;
+    NSString *preferred=NSLocale.preferredLanguages.firstObject.lowercaseString;
+    return [preferred hasPrefix:@"zh"];
+}
+static NSString *tr(NSString *en,NSString *zh){return chineseUI()?zh:en;}
+static NSString *presetName(uint32_t i){
+    static NSString * const zh[]={@"彗星拖尾",@"霓虹光带",@"星尘粒子",@"极简丝带",@"彩虹流光",@"墨迹拖尾",@"幽灵残影",@"能量闪电"};
+    return tr([NSString stringWithUTF8String:names[MIN(i,7)]],zh[MIN(i,7)]);
+}
 
 @interface TrailApp : NSObject <NSApplicationDelegate>
 @property NSStatusItem *status;
@@ -49,21 +63,22 @@ static NSString *presetName(uint32_t i){return [NSString stringWithUTF8String:na
 }
 - (void)rebuildMenu {
     NSMenu *m=[[NSMenu alloc] initWithTitle:@"MauTrail"];m.autoenablesItems=NO;
-    [m addItem:[self item:@"Enable MauTrail" action:@selector(toggle:) tag:0 checked:_config.enabled!=0]];
+    [m addItem:[self item:tr(@"Enable MauTrail",@"启用 MauTrail") action:@selector(toggle:) tag:0 checked:_config.enabled!=0]];
     [m addItem:NSMenuItem.separatorItem];
     NSMutableArray *presets=[NSMutableArray array];for(uint32_t i=0;i<8;i++)[presets addObject:presetName(i)];
-    [self addChoices:@"Effect" options:presets selected:_config.preset base:100 to:m];
-    [self addChoices:@"Trigger" options:@[@"Always while moving",@"Fast motion",@"Shake / turn"] selected:_config.trigger base:200 to:m];
-    [self addChoices:[NSString stringWithFormat:@"Length · %.0f ms",_config.duration*1000] options:@[@"120 ms",@"180 ms",@"270 ms",@"450 ms",@"700 ms",@"1000 ms"] selected:-1 base:300 to:m];
-    [self addChoices:[NSString stringWithFormat:@"Width · %.0f",_config.width] options:@[@"2",@"3",@"5",@"8",@"12",@"18",@"24"] selected:-1 base:400 to:m];
-    [self addChoices:[NSString stringWithFormat:@"Opacity · %.0f%%",_config.opacity*100] options:@[@"25%",@"50%",@"75%",@"90%",@"100%"] selected:-1 base:500 to:m];
-    [self addChoices:@"Glow" options:@[@"Off",@"Subtle",@"Medium",@"Strong"] selected:-1 base:600 to:m];
-    [self addChoices:@"Particle rate" options:@[@"10 / sec",@"30 / sec",@"60 / sec",@"90 / sec"] selected:-1 base:700 to:m];
-    [m addItem:[self item:@"Particles" action:@selector(toggleParticles:) tag:0 checked:_config.particles!=0]];
-    [m addItem:[self item:@"Choose color…" action:@selector(chooseColor:) tag:0 checked:NO]];
-    [m addItem:[self item:@"Reset current effect" action:@selector(reset:) tag:0 checked:NO]];
+    [self addChoices:tr(@"Effect",@"拖尾效果") options:presets selected:_config.preset base:100 to:m];
+    [self addChoices:tr(@"Trigger",@"触发方式") options:@[tr(@"Always while moving",@"移动时始终显示"),tr(@"Fast motion",@"快速移动"),tr(@"Shake / turn",@"摇晃／转向")] selected:_config.trigger base:200 to:m];
+    [self addChoices:[NSString stringWithFormat:tr(@"Length · %.0f ms",@"拖尾时长 · %.0f 毫秒"),_config.duration*1000] options:@[tr(@"120 ms",@"120 毫秒"),tr(@"180 ms",@"180 毫秒"),tr(@"270 ms",@"270 毫秒"),tr(@"450 ms",@"450 毫秒"),tr(@"700 ms",@"700 毫秒"),tr(@"1000 ms",@"1000 毫秒")] selected:-1 base:300 to:m];
+    [self addChoices:[NSString stringWithFormat:tr(@"Width · %.0f",@"拖尾粗细 · %.0f"),_config.width] options:@[@"2",@"3",@"5",@"8",@"12",@"18",@"24"] selected:-1 base:400 to:m];
+    [self addChoices:[NSString stringWithFormat:tr(@"Opacity · %.0f%%",@"不透明度 · %.0f%%"),_config.opacity*100] options:@[@"25%",@"50%",@"75%",@"90%",@"100%"] selected:-1 base:500 to:m];
+    [self addChoices:tr(@"Glow",@"发光强度") options:@[tr(@"Off",@"关闭"),tr(@"Subtle",@"轻微"),tr(@"Medium",@"中等"),tr(@"Strong",@"强烈")] selected:-1 base:600 to:m];
+    [self addChoices:tr(@"Particle rate",@"粒子发射速率") options:@[tr(@"10 / sec",@"10 个／秒"),tr(@"30 / sec",@"30 个／秒"),tr(@"60 / sec",@"60 个／秒"),tr(@"90 / sec",@"90 个／秒")] selected:-1 base:700 to:m];
+    [m addItem:[self item:tr(@"Particles",@"启用粒子") action:@selector(toggleParticles:) tag:0 checked:_config.particles!=0]];
+    [m addItem:[self item:tr(@"Choose color…",@"自定义颜色…") action:@selector(chooseColor:) tag:0 checked:NO]];
+    [m addItem:[self item:tr(@"Reset current effect",@"重置当前效果") action:@selector(reset:) tag:0 checked:NO]];
     [m addItem:NSMenuItem.separatorItem];
-    [m addItem:[self item:@"Quit MauTrail" action:@selector(quit:) tag:0 checked:NO]];
+    [self addChoices:tr(@"Language",@"语言") options:@[tr(@"Follow system",@"跟随系统"),@"简体中文",@"English"] selected:languageChoice() base:800 to:m];
+    [m addItem:[self item:tr(@"Quit MauTrail",@"退出 MauTrail") action:@selector(quit:) tag:0 checked:NO]];
     self.menu=m;self.status.menu=m;
 }
 - (void)applyConfig {
@@ -76,6 +91,7 @@ static NSString *presetName(uint32_t i){return [NSString stringWithUTF8String:na
 - (void)reset:(id)sender{uint32_t enabled=_config.enabled,trigger=_config.trigger;_config=mt_preset(_config.preset);_config.enabled=enabled;_config.trigger=trigger;[self applyConfig];}
 - (void)choice:(NSMenuItem *)sender {
     NSInteger t=sender.tag;
+    if(t>=800&&t<803){[NSUserDefaults.standardUserDefaults setInteger:t-800 forKey:@"languageChoice"];[self rebuildMenu];return;}
     if(t>=100&&t<108){uint32_t e=_config.enabled,g=_config.trigger;_config=mt_preset((uint32_t)(t-100));_config.enabled=e;_config.trigger=g;}
     else if(t>=200&&t<203)_config.trigger=(uint32_t)(t-200);
     else if(t>=300&&t<306){float a[]={.12,.18,.27,.45,.7,1.0};_config.duration=a[t-300];}

@@ -17,4 +17,9 @@ clang -arch "$arch" -fobjc-arc -fblocks -O2 -mmacosx-version-min=13.0 -Iinclude 
   -framework Foundation -framework Security -framework SystemConfiguration -liconv -lresolv -o "$app/Contents/MacOS/MauTrail"
 cp platform/macos/Info.plist "$app/Contents/Info.plist"
 cp LICENSE "$app/Contents/Resources/LICENSE"
+for locale in en zh-Hans; do
+  mkdir -p "$app/Contents/Resources/$locale.lproj"
+  cp "platform/macos/$locale.lproj/InfoPlist.strings" "$app/Contents/Resources/$locale.lproj/"
+  plutil -lint "$app/Contents/Resources/$locale.lproj/InfoPlist.strings"
+done
 codesign --force --sign - "$app"

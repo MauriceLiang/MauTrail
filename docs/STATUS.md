@@ -1,5 +1,10 @@
 # 0.1.0 Preview: development scope
 
+## Preview 2
+- Simplified Chinese and English menus on both platforms, system language by default and a persistent manual override. Native system dialogs follow OS language.
+- macOS DMG stages the app plus an Applications symlink and verifies both after mounting; ZIP stays app-only. Finder view is not customized.
+- Existing effect settings and shared engine remain unchanged.
+
 ## Implemented in source
 - Dependency-free shared Rust CPU renderer; eight independent effect presets (comet, neon, stardust, minimal ribbon, rainbow, ink, ghost outline, lightning).
 - Native macOS AppKit accessory application with non-activating transparent screen-clipped panels; Windows Win32 tray application with click-through layered window.
