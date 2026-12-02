@@ -16,6 +16,7 @@ clang -arch "$arch" -fobjc-arc -fblocks -O2 -mmacosx-version-min=13.0 -Iinclude 
   "target/$target/release/libmautrail_core.a" -framework AppKit -framework QuartzCore -framework CoreGraphics \
   -framework Foundation -framework Security -framework SystemConfiguration -liconv -lresolv -o "$app/Contents/MacOS/MauTrail"
 cp platform/macos/Info.plist "$app/Contents/Info.plist"
+cp platform/macos/MauTrail.icns "$app/Contents/Resources/MauTrail.icns"
 cp LICENSE "$app/Contents/Resources/LICENSE"
 for locale in en zh-Hans; do
   mkdir -p "$app/Contents/Resources/$locale.lproj"

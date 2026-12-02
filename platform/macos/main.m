@@ -43,7 +43,12 @@ static NSString *presetName(uint32_t i){
     self.panels=[NSMutableDictionary dictionary];
     self.status=[[NSStatusBar systemStatusBar] statusItemWithLength:NSVariableStatusItemLength];
     self.status.button.image=[NSImage imageWithSystemSymbolName:@"cursorarrow.motionlines" accessibilityDescription:@"MauTrail"];
-    if(!self.status.button.image)self.status.button.title=@"MT";
+    if(!self.status.button.image){
+        NSString *path=[NSBundle.mainBundle pathForResource:@"MauTrail" ofType:@"icns"];
+        NSImage *icon=path?[[NSImage alloc] initWithContentsOfFile:path]:nil;
+        if(icon){icon.size=NSMakeSize(18,18);self.status.button.image=icon;}
+        else self.status.button.title=@"MT";
+    }
     [self rebuildMenu];
     [self syncMonitoring];
     [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(screenChanged:) name:NSApplicationDidChangeScreenParametersNotification object:nil];

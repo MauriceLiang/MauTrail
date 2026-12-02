@@ -29,6 +29,7 @@ static HGDIOBJ previous=nullptr;
 static void *bits=nullptr;
 static int bw=0,bh=0;
 static UINT taskbarCreated=0;
+static HICON appIcon=nullptr;
 static LARGE_INTEGER frequency{};
 static double now(){LARGE_INTEGER x;QueryPerformanceCounter(&x);return (double)x.QuadPart/(double)frequency.QuadPart;}
 static void load(){
@@ -90,7 +91,7 @@ static void render(){
 }
 static void tray(DWORD message){
     NOTIFYICONDATAW n{};n.cbSize=sizeof(n);n.hWnd=controller;n.uID=1;n.uFlags=NIF_MESSAGE|NIF_ICON|NIF_TIP;
-    n.uCallbackMessage=TRAY;n.hIcon=LoadIconW(nullptr,IDI_APPLICATION);lstrcpynW(n.szTip,L"MauTrail",ARRAYSIZE(n.szTip));
+    n.uCallbackMessage=TRAY;n.hIcon=appIcon?appIcon:LoadIconW(nullptr,IDI_APPLICATION);lstrcpynW(n.szTip,L"MauTrail",ARRAYSIZE(n.szTip));
     Shell_NotifyIconW(message,&n);
 }
 static void add(HMENU menu,UINT id,const wchar_t* text,bool checked=false){
@@ -170,6 +171,7 @@ int WINAPI wWinMain(HINSTANCE inst,HINSTANCE,LPWSTR,int){
     if(!mutex)return 1;if(GetLastError()==ERROR_ALREADY_EXISTS){CloseHandle(mutex);return 0;}
     SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
     QueryPerformanceFrequency(&frequency);
+    appIcon=LoadIconW(GetModuleHandleW(nullptr),MAKEINTRESOURCEW(1));
     engine=mt_create();load();mt_configure(engine,cfg);
     WNDCLASSW c{};c.hInstance=inst;c.lpfnWndProc=controllerProc;c.lpszClassName=L"MauTrailController";
     WNDCLASSW o{};o.hInstance=inst;o.lpfnWndProc=overlayProc;o.lpszClassName=L"MauTrailOverlay";

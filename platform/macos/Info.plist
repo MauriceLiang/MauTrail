@@ -5,6 +5,7 @@
 <key>CFBundleIdentifier</key><string>com.vocafect.mautrail</string>
 <key>CFBundleName</key><string>MauTrail</string>
 <key>CFBundleDisplayName</key><string>MauTrail</string>
+<key>CFBundleIconFile</key><string>MauTrail.icns</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>CFBundleShortVersionString</key><string>0.1.0</string>
 <key>CFBundleVersion</key><string>2</string>
